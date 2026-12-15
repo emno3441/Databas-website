@@ -6,8 +6,18 @@ Install the project dependencies:
 pip install -r requirements.txt
 ```
 
-Set the database connection details in the ignored `.env` file using the
-`HOST`, `USER`, and `PWD` keys, then run the connection script:
+Set these values in the ignored `.env` file:
+
+```dotenv
+SSH_USER=your_ssh_username
+SSH_PASSWORD=your_ssh_password
+HOST=your_mysql_host_as_seen_from_fries
+DB_USER=your_database_username
+DB_PASSWORD=your_database_password
+```
+
+The script opens an SSH tunnel to `fries.it.uu.se` on port 22, forwards to
+`HOST` on MySQL's default port 3306, and lists tables in the `lidy` database:
 
 ```sh
 python connect.py
