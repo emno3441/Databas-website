@@ -1,0 +1,48 @@
+from contextlib import contextmanager
+import os
+from collections.abc import Iterator
+from pathlib import Path
+
+import pymysql
+from requests import get
+from dotenv import load_dotenv
+from pymysql.connections import Connection
+from sshtunnel import SSHTunnelForwarder
+
+if Path(__file__).with_name(".env").exists():
+    load_dotenv(Path(__file__).with_name(".env"), override=True)
+
+    ssh_user = os.environ["SSH_USER"]
+    ssh_password = os.environ["SSH_PASSWORD"]
+    remote_bind_address = (os.environ["HOST"], 3306)
+
+    user=os.environ["DB_USER"]
+    password=os.environ["DB_PASSWORD"]
+    database=os.environ["DB_USER"]
+else:
+    print("Error: .env file not found. Please input necessary credentials")
+    ssh_user = input("SSH User: ")
+    ssh_password = input("SSH Password: ")
+    remote_bind_address = (input("Host: "), 3306)
+    user = input("DB User: ")
+    password = input("DB Password: ")
+    database = input("DB Name: ")
+
+#implements mysql connection through ssh tunnel function
+@contextmanager
+def mysql_connection() -> Iterator[Connection]:
+    with SSHTunnelForwarder( #uses with statement to automatically close the ssh tunnel after use
+        ("fries.it.uu.se", 22),
+        ssh_username=ssh_user,
+        ssh_password=ssh_password,
+        remote_bind_address=remote_bind_address,
+        local_bind_address=("127.0.0.1", 0),
+    ) as tunnel:
+        with pymysql.connect( #uses with statement for same reason as above
+            host="127.0.0.1",
+            user=user,
+            password=password,
+            port=tunnel.local_bind_port,
+            database=database,
+        ) as connection: #input field which is handed to the cursor
+            yield connection
