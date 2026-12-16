@@ -29,21 +29,24 @@ else:
     password = input("DB Password: ")
     database = input("DB Name: ")
 
-#implements mysql connection through ssh tunnel function and using context
+# implements mysql connection through ssh tunnel function and using context
 @contextmanager
 def mysql_connection() -> Iterator[Connection]:
-    with SSHTunnelForwarder( #uses with statement to automatically close the ssh tunnel after use
+    # uses with statement to automatically close the ssh tunnel after use
+    with SSHTunnelForwarder(
         ("fries.it.uu.se", 22),
         ssh_username=ssh_user,
         ssh_password=ssh_password,
         remote_bind_address=remote_bind_address,
         local_bind_address=("127.0.0.1", 0),
     ) as tunnel:
-        with pymysql.connect( #uses with statement for same reason as above
+        # uses with statement for same reason as above
+        with pymysql.connect(
             host="127.0.0.1",
             user=user,
             password=password,
             port=tunnel.local_bind_port,
             database=database,
-        ) as connection: #input field which is handed to the cursor
+        # connection which is handed to the cursor
+        ) as connection: 
             yield connection
