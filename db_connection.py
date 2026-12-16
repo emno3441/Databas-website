@@ -2,13 +2,14 @@ from contextlib import contextmanager
 import os
 from collections.abc import Iterator
 from pathlib import Path
-
+import getpass
 import pymysql
 from requests import get
 from dotenv import load_dotenv
 from pymysql.connections import Connection
 from sshtunnel import SSHTunnelForwarder
 
+# loading variables from secure .env file, if no such file exists input manually
 if Path(__file__).with_name(".env").exists():
     load_dotenv(Path(__file__).with_name(".env"), override=True)
 
@@ -22,13 +23,13 @@ if Path(__file__).with_name(".env").exists():
 else:
     print("Error: .env file not found. Please input necessary credentials")
     ssh_user = input("SSH User: ")
-    ssh_password = input("SSH Password: ")
+    ssh_password = getpass.getpass("SSH Password: ")
     remote_bind_address = (input("Host: "), 3306)
     user = input("DB User: ")
     password = input("DB Password: ")
     database = input("DB Name: ")
 
-#implements mysql connection through ssh tunnel function
+#implements mysql connection through ssh tunnel function and using context
 @contextmanager
 def mysql_connection() -> Iterator[Connection]:
     with SSHTunnelForwarder( #uses with statement to automatically close the ssh tunnel after use

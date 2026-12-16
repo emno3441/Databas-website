@@ -8,17 +8,22 @@ def main() -> None:
         print("Department ID must be an integer.")
         return
 
+    # connecting to database
     with mysql_connection() as connection:
         with connection.cursor() as cursor:
+
+            # fetching the department id
             cursor.execute(
-                "SELECT department_id FROM DEPARTMENT WHERE department_id = %s",
+                "SELECT department_id FROM DEPARTMENT WHERE department_id = %s", 
                 (department_id,),
             )
+            # and throws "error" if not found
             if cursor.fetchone() is None:
                 print(f"No department found with ID {department_id}.")
                 return
-
-            cursor.execute(
+            
+            # getting child departments if any
+            cursor.execute( 
                 """
                 SELECT department_id, department_name
                 FROM DEPARTMENT
@@ -29,11 +34,13 @@ def main() -> None:
             )
             child_departments = cursor.fetchall()
 
+            # prints if found
             if child_departments:
                 for child_id, child_name in child_departments:
                     print(f"Department ID: {child_id}, Title: {child_name}")
                 return
 
+            # if no child departments found, find products
             cursor.execute(
                 """
                 SELECT
@@ -49,6 +56,7 @@ def main() -> None:
             )
             products = cursor.fetchall()
 
+            # print products
             for product_id, product_name, discounted_price in products:
                 print(
                     f"Product ID: {product_id}\nTitle: {product_name}\n"
