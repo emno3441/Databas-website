@@ -15,3 +15,5 @@ HOST=your_mysql_host_as_seen_from_fries
 DB_USER=your_database_username
 DB_PASSWORD=your_database_password
 ```
+
+test.py can be be used as framwork for further construction of queries and programs
